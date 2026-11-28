@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roguelike JS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="ui-overlay">
+            <div id="status-panel">
+                <div id="floor-bar" style="font-size: 1.1em; margin-bottom: 4px;"><span id="stat-floor">1F</span></div>
+                <div class="stat-row">
+                    <span>HP: <span id="hp-val">100/100</span></span>
+                    <div class="gauge-container">
+                        <div class="gauge-fill" id="hp-gauge" style="width: 100%; background: #4caf50;"></div>
+                    </div>
+                </div>
+                <div id="level-bar">LVL: <span id="level-val">1</span></div>
+                <div id="money-bar">銭: <span id="money-val">0</span></div>
+
+                <div class="stat-row" style="color: #ccccff;">
+                    <span>墨汁: <span id="ink-val">100/100</span></span>
+                    <div class="gauge-container">
+                        <div class="gauge-fill" id="ink-gauge" style="width: 100%; background: #6666cc;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-row" style="color: #ff69b4;">
+                    <span>快楽: <span id="pleasure-val">0</span>/100</span>
+                    <div class="gauge-container">
+                        <div class="gauge-fill" id="pleasure-gauge" style="width: 0%; background: #ff69b4;"></div>
+                    </div>
+                </div>
+                <div id="climax-bar" style="color: #ff69b4;">絶頂: <span id="climax-val">0</span>回</div>
+                <div id="status-effects" style="color: #ff1493; font-size: 0.85em; margin-top: 2px;"></div>
+            </div>
+
+            <!-- Sensitivity Stage Gauges (circular) -->
+            <div id="sensitivity-gauges">
+                <div class="sensitivity-gauge-item">
+                    <svg class="circular-gauge" viewBox="0 0 50 50">
+                        <circle class="gauge-bg" cx="25" cy="25" r="20"></circle>
+                        <circle class="gauge-progress" id="mouth-gauge-progress" cx="25" cy="25" r="20"></circle>
+                    </svg>
+                    <span class="gauge-label">口</span>
+                </div>
+                <div class="sensitivity-gauge-item">
+                    <svg class="circular-gauge" viewBox="0 0 50 50">
+                        <circle class="gauge-bg" cx="25" cy="25" r="20"></circle>
+                        <circle class="gauge-progress" id="chest-gauge-progress" cx="25" cy="25" r="20"></circle>
+                    </svg>
+                    <span class="gauge-label">胸</span>
+                </div>
+                <div class="sensitivity-gauge-item">
+                    <svg class="circular-gauge" viewBox="0 0 50 50">
+                        <circle class="gauge-bg" cx="25" cy="25" r="20"></circle>
+                        <circle class="gauge-progress" id="secret-gauge-progress" cx="25" cy="25" r="20"></circle>
+                    </svg>
+                    <span class="gauge-label">秘</span>
+                </div>
+            </div>
+
+            <!-- Clock-style Turn Gauge -->
+            <div id="turn-clock">
+                <svg id="turn-clock-svg" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Cycle 1: Blue → Pink (色を逆にして視覚上 青→ピンク になるよう補正) -->
+                        <linearGradient id="turnGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff69b4" />
+                            <stop offset="100%" stop-color="#4488ff" />
+                        </linearGradient>
+                        <!-- Cycle 2: Pink → Red (色を逆にして視覚上 ピンク→赤 になるよう補正) -->
+                        <linearGradient id="turnGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff1111" />
+                            <stop offset="100%" stop-color="#ff69b4" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Background track -->
+                    <circle class="turn-clock-bg" cx="30" cy="30" r="24" />
+                    <!-- Arc (cycle 1 color, hidden by default) -->
+                    <circle class="turn-clock-arc" id="turn-arc-c1" cx="30" cy="30" r="24" stroke="url(#turnGrad1)" />
+                    <!-- Arc (cycle 2 color) -->
+                    <circle class="turn-clock-arc" id="turn-arc-c2" cx="30" cy="30" r="24" stroke="url(#turnGrad2)"
+                        style="display:none" />
+                    <!-- Center label -->
+                    <text id="turn-clock-label" x="30" y="30" text-anchor="middle" dominant-baseline="central">0</text>
+                </svg>
+                <span class="turn-clock-caption">ターン</span>
+            </div>
+
+            <div id="log-panel">
+                <ul id="game-log"></ul>
+            </div>
+
+            <!-- New Menu Container -->
+            <div id="menu-container" style="display: none;">
+                <div id="selection-window">
+                    <div class="menu-tabs">
+                        <!-- Tabs will be dynamically generated by game.js -->
+                    </div>
+                    <div id="page-info" style="text-align: center; color: #888; font-size: 12px; padding: 5px 0;">
+                        <!-- Page info goes here (e.g., "Page 1/3 [A/S: Page]") -->
+                    </div>
+                    <ul id="selection-list">
+                        <!-- Items go here -->
+                    </ul>
+                </div>
+
+                <div id="menu-status-window">
+                    <div class="menu-title">ステータス</div>
+                    <div id="menu-stats-content">
+                        <!-- Stat details go here -->
+                    </div>
+                    <div class="menu-title">装備</div>
+                    <div id="menu-equip-content">
+                        <div>武器: <span id="equip-weapon">なし</span></div>
+                        <div>防具: <span id="equip-armor">なし</span></div>
+                        <div>筆: <span id="equip-fude">なし</span></div>
+                        <div>指輪: <span id="equip-ring">なし</span></div>
+
+                    </div>
+                </div>
+
+                <div id="kotonoha-detail-window" style="display: none;">
+                    <div class="menu-title">コトノハ詳細</div>
+                    <div id="kotonoha-detail-content">
+                        <!-- Details go here -->
+                    </div>
+                </div>
+
+                <div id="detail-stats-window">
+                    <div id="detail-power">技: 0/0</div>
+                    <div id="detail-technique" style="color: #88ffff;">絶頂: 0回 (×1.00)</div>
+                    <div id="detail-attack">攻撃力: 0</div>
+                    <div id="detail-defense">防御力: 0</div>
+                    <div id="detail-regen">自然回復: 1/ターン</div>
+                </div>
+            </div>
+
+            <!-- Event Window (Generic Modal) -->
+            <div id="event-window" style="display: none;">
+                <div id="event-title">EVENT</div>
+                <div id="event-message">Message text goes here...</div>
+                <div id="event-content">
+                    <!-- Optional: Image or extra content -->
+                </div>
+                <ul id="event-options">
+                    <!-- Options go here -->
+                </ul>
+            </div>
+        </div>
+        <canvas id="minimapCanvas"></canvas>
+
+        <!-- Debug/Utility: Reset Save Button -->
+        <button id="reset-save-btn" style="position: absolute; top: 10px; right: 10px; z-index: 1000; opacity: 0.7;">
+            Reset Save Data
+        </button>
+        <script>
+            document.getElementById('reset-save-btn').addEventListener('click', () => {
+                if (confirm('Really delete save data and restart?')) {
+                    localStorage.removeItem('harukaze_rogue_snapshot');
+                    location.reload();
+                }
+            });
+        </script>
+    </div>
+    <!-- Pointing to correct entry point -->
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
