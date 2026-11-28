@@ -61,7 +61,12 @@ export const ITEM_SPAWN_TABLE = {
         weapon: [
             { id: 'pickaxe', weight: 33 },
             { id: 'centipede_needle', weight: 34 },
-            { id: 'wasp_awl', weight: 33 }
+            { id: 'wasp_awl', weight: 33 },
+            { id: 'silk_ribbon', weight: 18 },
+            { id: 'feather_fan', weight: 18 },
+            { id: 'love_whip', weight: 10 },
+            { id: 'iron_fan', weight: 10 },
+            { id: 'pleasure_blade', weight: 3 }
         ],
         shield: [
             { id: 'wooden_shield', weight: 50 },

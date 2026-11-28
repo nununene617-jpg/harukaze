@@ -75,6 +75,81 @@ export const ITEM_MASTER = {
         symbol: ')',
         color: '#88ff00'
     },
+    'silk_ribbon': {
+        name: '絹の組み紐',
+        type: 'weapon',
+        equipSlot: 'weapon',
+        buyPrice: 350,
+        bonuses: { atk: 0, pleasureAtk: 3 },
+        maxHitomojiSlots: 3,
+        innateHitomoji: null,
+        kotonohaSlots: [
+            { type: 'nature_front' },
+            { type: 'nature_back' }
+        ],
+        symbol: ')',
+        color: '#ff69b4'
+    },
+    'feather_fan': {
+        name: '羽根扇',
+        type: 'weapon',
+        equipSlot: 'weapon',
+        buyPrice: 300,
+        bonuses: { atk: 0, pleasureAtk: 4 },
+        maxHitomojiSlots: 2,
+        innateHitomoji: null,
+        kotonohaSlots: [
+            { type: 'nature_front' }
+        ],
+        symbol: ')',
+        color: '#b19cd9'
+    },
+    'love_whip': {
+        name: '愛の鞭',
+        type: 'weapon',
+        equipSlot: 'weapon',
+        buyPrice: 800,
+        bonuses: { atk: 2, pleasureAtk: 5 },
+        maxHitomojiSlots: 3,
+        innateHitomoji: null,
+        kotonohaSlots: [
+            { type: 'nature_front' },
+            { type: 'nature_back' }
+        ],
+        symbol: ')',
+        color: '#c02040'
+    },
+    'iron_fan': {
+        name: '鉄扇',
+        type: 'weapon',
+        equipSlot: 'weapon',
+        buyPrice: 650,
+        bonuses: { atk: 3, pleasureAtk: 3 },
+        maxHitomojiSlots: 3,
+        innateHitomoji: null,
+        kotonohaSlots: [
+            { type: 'scale' },
+            { type: 'nature_front' }
+        ],
+        symbol: ')',
+        color: '#b8860b'
+    },
+    'pleasure_blade': {
+        name: '快楽刃',
+        type: 'weapon',
+        equipSlot: 'weapon',
+        buyPrice: 1800,
+        bonuses: { atk: 4, pleasureAtk: 6 },
+        maxHitomojiSlots: 4,
+        innateHitomoji: null,
+        kotonohaSlots: [
+            { type: 'scale' },
+            { type: 'nature_front' },
+            { type: 'nature_back' }
+        ],
+        symbol: ')',
+        color: '#9932cc'
+    },
 
     // Shields
     'wooden_shield': {
