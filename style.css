@@ -1,0 +1,548 @@
+body {
+    background-color: #000;
+    color: #eeeeee;
+    font-family: 'Press Start 2P', monospace;
+    /* Retro feel */
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    border: 4px solid #444;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    /* For scaling */
+    transform-origin: center;
+    flex-shrink: 0;
+    /* Prevent aspect ratio distortion when window < 1280px */
+}
+
+canvas#gameCanvas {
+    display: block;
+    background-color: #000;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    /* Chrome/Opera/etc */
+    image-rendering: crisp-edges;
+    /* Firefox */
+}
+
+#ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* Let clicks pass through to canvas if needed */
+}
+
+#status-panel {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+    border: 2px solid #666;
+    color: #fff;
+    font-size: 12px;
+}
+
+#log-panel {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    width: 50%;
+    /* 60% -> 50% to make room for wider canvas */
+    height: 120px;
+    /* Increased from 100px to 120px (1.2x) */
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #666;
+    padding: 5px;
+    overflow-y: hidden;
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    /* Normal direction for wrapper */
+    justify-content: flex-end;
+    /* Align content to bottom */
+}
+
+#game-log {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    /* Newest items (prepended) stay at bottom */
+}
+
+#game-log li {
+    margin-bottom: 4px;
+    opacity: 0.9;
+}
+
+#menu-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+    /* Allow seeing game behind? No, menu usually blocks */
+    /* pointer-events: auto; if we want clicks, but we rely on kbd */
+}
+
+#selection-window {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 300px;
+    height: 480px;
+    background: rgba(10, 10, 20, 0.95);
+    border: 3px solid #fff;
+    border-radius: 4px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-tabs {
+    display: flex;
+    border-bottom: 2px solid #666;
+    background: #333;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    cursor: pointer;
+    background: #222;
+    color: #888;
+}
+
+.tab.selected {
+    background: #101020;
+    color: #fff;
+    font-weight: bold;
+}
+
+#selection-list {
+    list-style: none;
+    padding: 10px;
+    margin: 0;
+    overflow-y: hidden;
+    flex: 1;
+}
+
+#selection-list li {
+    padding: 5px;
+    margin-bottom: 2px;
+}
+
+#selection-list li.selected {
+    background-color: #444;
+    color: #ffd700;
+}
+
+/* Gauge styles */
+.stat-row {
+    margin-bottom: 3px;
+}
+
+.gauge-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid #444;
+    margin-top: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.gauge-container.small {
+    height: 6px;
+}
+
+.gauge-fill {
+    height: 100%;
+    transition: width 0.3s ease, background 0.3s ease;
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+/* Pleasure gauge critical state (80%+) */
+@keyframes pleasurePulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px rgba(255, 105, 180, 0.8), 0 0 10px rgba(255, 105, 180, 0.5);
+        filter: brightness(1.0);
+    }
+
+    50% {
+        box-shadow: 0 0 15px rgba(255, 105, 180, 1), 0 0 25px rgba(255, 105, 180, 0.8);
+        filter: brightness(1.3);
+    }
+}
+
+.gauge-fill.pleasure-critical {
+    animation: pleasurePulse 0.8s ease-in-out infinite;
+}
+
+/* Sensitivity gauge active effect (skill activated) */
+@keyframes sensitivityGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px rgba(255, 182, 193, 0.6), 0 0 10px rgba(255, 182, 193, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 10px rgba(255, 182, 193, 1), 0 0 20px rgba(255, 182, 193, 0.7);
+    }
+}
+
+.gauge-fill.sensitivity-active {
+    animation: sensitivityGlow 1.5s ease-in-out infinite;
+}
+
+/* Pulsing effect for gauges */
+.gauge-fill.pulsing {
+    animation: sensitivityGlow 1.5s ease-in-out infinite;
+}
+
+/* Sensitivity pulse based on value (slower for lower values) */
+@keyframes sensitivityPulse {
+
+    0%,
+    100% {
+        filter: brightness(1.0);
+    }
+
+    50% {
+        filter: brightness(1.2);
+    }
+}
+
+.gauge-fill.sensitivity-pulse-slow {
+    animation: sensitivityPulse 2s ease-in-out infinite;
+}
+
+.gauge-fill.sensitivity-pulse-medium {
+    animation: sensitivityPulse 1.2s ease-in-out infinite;
+}
+
+.gauge-fill.sensitivity-pulse-fast {
+    animation: sensitivityPulse 0.7s ease-in-out infinite;
+}
+
+.gauge-threshold {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.5);
+    z-index: 1;
+}
+
+#menu-status-window {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 200px;
+    background: rgba(10, 10, 20, 0.95);
+    border: 3px solid #fff;
+    border-radius: 4px;
+    padding: 10px;
+    color: #fff;
+    z-index: 110;
+}
+
+#kotonoha-detail-window {
+    position: absolute;
+    /* top will be set dynamically via JS */
+    left: 320px;
+    /* Right of selection window (10+300+10) */
+    width: 250px;
+    background: rgba(10, 10, 20, 0.95);
+    border: 3px solid #fff;
+    border-radius: 4px;
+    padding: 10px;
+    color: #fff;
+    z-index: 120;
+    /* Higher than others */
+}
+
+.menu-title {
+    border-bottom: 2px solid #888;
+    margin-bottom: 10px;
+    padding-bottom: 2px;
+    text-align: center;
+    color: #aaa;
+}
+
+#menu-stats-content,
+#menu-equip-content {
+    margin-bottom: 15px;
+    line-height: 1.8;
+}
+
+#detail-stats-window {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    /* 60% -> 70% for better visibility */
+    background: rgba(10, 10, 20, 0.95);
+    border: 3px solid #fff;
+    padding: 15px;
+    text-align: center;
+    color: #fff;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    /* Allow wrapping if needed */
+    gap: 10px;
+    /* Add spacing between items */
+}
+
+#minimapCanvas {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: 2px solid #666;
+    background: rgba(0, 0, 0, 0.8);
+    opacity: 0.8;
+    z-index: 50;
+    /* Below menu */
+}
+
+/* Sensitivity Stage Gauges (Circular) */
+#sensitivity-gauges {
+    position: absolute;
+    top: 190px;
+    /* Below status panel */
+    left: 10px;
+    display: flex;
+    gap: 8px;
+    /* Background removed */
+}
+
+.sensitivity-gauge-item {
+    position: relative;
+    width: 40px;
+    /* 60px * 2/3 = 40px */
+    height: 40px;
+}
+
+.circular-gauge {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    /* Start from top */
+}
+
+.gauge-bg {
+    fill: none;
+    stroke: #222;
+    stroke-width: 4;
+}
+
+.gauge-progress {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 125.6;
+    /* 2 * π * r = 2 * 3.14 * 20 */
+    stroke-dashoffset: 125.6;
+    /* Start at 0% */
+    transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+}
+
+/* Color for each part */
+#mouth-gauge-progress {
+    stroke: #ff0000;
+    /* Red for mouth */
+}
+
+#chest-gauge-progress {
+    stroke: #ffcc99;
+    /* Beige/skin color for chest */
+}
+
+#secret-gauge-progress {
+    stroke: #ff69b4;
+    /* Pink for secret */
+}
+
+.gauge-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    /* 14px * 2/3 ≈ 10px */
+    color: #fff;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+#selection-list li.disabled {
+    color: #666;
+    pointer-events: none;
+}
+
+/* Event Window (Modal) */
+#event-window {
+    position: absolute;
+    top: auto;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 200px;
+    max-height: 80%;
+    background: rgba(10, 10, 20, 0.98);
+    border: 3px solid #fff;
+    border-radius: 8px;
+    padding: 20px;
+    color: #fff;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+}
+
+#event-title {
+    font-size: 1.2em;
+    text-align: center;
+    color: #ffd700;
+    border-bottom: 2px solid #666;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+#event-message {
+    font-size: 1em;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+    flex: 1;
+    overflow-y: auto;
+}
+
+#event-options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+#event-options li {
+    padding: 10px;
+    margin-bottom: 5px;
+    background: #333;
+    cursor: pointer;
+    border: 1px solid #555;
+    text-align: left;
+}
+
+#event-options li.selected {
+    background: #555;
+    color: #ffd700;
+    border-color: #ffd700;
+}
+
+#event-options li::before {
+    content: "▶ ";
+    opacity: 0;
+}
+
+#event-options li.selected::before {
+    opacity: 1;
+}
+
+/* ============================================
+   Clock-style Turn Gauge
+   ============================================ */
+#turn-clock {
+    position: absolute;
+    top: 242px;
+    /* Below sensitivity gauges (190 + 40 + 12) */
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+#turn-clock-svg {
+    width: 60px;
+    height: 60px;
+    transform: rotate(-90deg);
+    /* Start arc from top (12 o'clock) */
+    overflow: visible;
+}
+
+.turn-clock-bg {
+    fill: none;
+    stroke: #1a1a2e;
+    stroke-width: 6;
+}
+
+.turn-clock-arc {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: butt;
+    /* circumference = 2 * π * 24 ≒ 150.8 */
+    stroke-dasharray: 150.8;
+    stroke-dashoffset: 150.8;
+    /* 0% filled */
+    transition: stroke-dashoffset 0.4s ease;
+    filter: drop-shadow(0 0 3px currentColor);
+}
+
+#turn-clock-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    fill: #ffffff;
+    /* counter-rotate to keep text upright */
+    transform-origin: 30px 30px;
+    transform: rotate(90deg);
+}
+
+.turn-clock-caption {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #aaaaaa;
+    text-align: center;
+    letter-spacing: -0.5px;
+}
+
+/* Pulse animation when approaching 2nd cycle */
+@keyframes turnClockPulse {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 3px currentColor);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 8px currentColor) brightness(1.4);
+    }
+}
+
+.turn-clock-arc.pulsing {
+    animation: turnClockPulse 1.2s ease-in-out infinite;
+}
